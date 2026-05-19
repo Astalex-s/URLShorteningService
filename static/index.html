@@ -6,36 +6,34 @@
   <title>Shorty — URL Shortener</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg-from: #0f0c29;
-      --bg-mid:  #302b63;
-      --bg-to:   #24243e;
-      --card-bg: rgba(255, 255, 255, 0.07);
-      --card-border: rgba(255, 255, 255, 0.12);
-      --accent: #7c6fff;
-      --accent-hover: #6558f5;
-      --accent-light: rgba(124, 111, 255, 0.15);
-      --text-primary: #f0eeff;
-      --text-secondary: rgba(240, 238, 255, 0.55);
-      --input-bg: rgba(255, 255, 255, 0.06);
-      --input-border: rgba(255, 255, 255, 0.15);
-      --input-focus: rgba(124, 111, 255, 0.5);
-      --success: #4ade80;
-      --error: #f87171;
-      --radius: 16px;
-      --radius-sm: 10px;
+      --bg:            #060609;
+      --card:          #0d0d16;
+      --card-border:   rgba(255, 255, 255, 0.06);
+      --surface:       rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.07);
+      --a1:            #6366f1;
+      --a2:            #8b5cf6;
+      --a-glow:        rgba(99, 102, 241, 0.18);
+      --a-ring:        rgba(99, 102, 241, 0.35);
+      --text:          #eeeeff;
+      --text-2:        rgba(238, 238, 255, 0.42);
+      --text-3:        rgba(238, 238, 255, 0.2);
+      --error:         #f87171;
+      --success:       #34d399;
+      --r:             18px;
+      --r-sm:          11px;
     }
 
     html, body {
       height: 100%;
-      font-family: 'Inter', system-ui, sans-serif;
-      background: linear-gradient(135deg, var(--bg-from), var(--bg-mid), var(--bg-to));
-      background-attachment: fixed;
-      color: var(--text-primary);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
       -webkit-font-smoothing: antialiased;
     }
 
@@ -45,240 +43,315 @@
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      padding: 24px 16px;
+      padding: 32px 16px;
     }
 
-    /* Ambient orbs */
-    .orb {
+    /* ── Background ── */
+    .bg {
       position: fixed;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.25;
-      pointer-events: none;
+      inset: 0;
       z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
     }
-    .orb-1 { width: 500px; height: 500px; background: #7c6fff; top: -150px; left: -150px; }
-    .orb-2 { width: 400px; height: 400px; background: #f06292; bottom: -100px; right: -100px; }
+    .bg::before {
+      content: '';
+      position: absolute;
+      width: 720px; height: 720px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,0.13) 0%, transparent 70%);
+      top: -200px; left: -180px;
+    }
+    .bg::after {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139,92,246,0.1) 0%, transparent 70%);
+      bottom: -160px; right: -140px;
+    }
 
-    /* Card */
+    /* ── Card ── */
     .card {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 580px;
-      background: var(--card-bg);
+      max-width: 560px;
+      background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 40px 36px;
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      border-radius: var(--r);
+      padding: 44px 40px 36px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.02),
+        0 40px 100px rgba(0,0,0,0.55);
     }
 
-    /* Header */
+    /* thin gradient accent line at top of card */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: 20%; right: 20%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--a1), var(--a2), transparent);
+      border-radius: 1px;
+    }
+
+    /* ── Brand ── */
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
+      gap: 12px;
+      margin-bottom: 6px;
     }
-    .brand-icon {
+
+    .logo-mark {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--a1), var(--a2));
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
-      background: var(--accent);
-      border-radius: 10px;
       flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.3);
     }
-    .brand-icon svg { width: 22px; height: 22px; fill: #fff; }
+    .logo-mark svg { width: 18px; height: 18px; fill: #fff; }
+
     .brand h1 {
-      font-size: 1.5rem;
+      font-size: 1.35rem;
       font-weight: 700;
-      letter-spacing: -0.3px;
-    }
-    .subtitle {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-bottom: 32px;
+      letter-spacing: -0.4px;
+      background: linear-gradient(90deg, #fff 40%, rgba(255,255,255,0.55));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
-    /* Form */
-    .form-row {
-      display: flex;
-      gap: 10px;
+    .tagline {
+      font-size: 0.82rem;
+      color: var(--text-2);
+      letter-spacing: 0.01em;
+      margin-bottom: 36px;
     }
+
+    /* ── Input ── */
+    .input-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 8px;
+    }
+
     .input-wrap {
-      flex: 1;
       position: relative;
+      margin-bottom: 10px;
     }
+
     .input-wrap svg {
       position: absolute;
-      left: 14px;
+      left: 16px;
       top: 50%;
       transform: translateY(-50%);
-      width: 16px;
-      height: 16px;
-      opacity: 0.45;
+      width: 15px; height: 15px;
+      fill: var(--text-2);
       pointer-events: none;
+      flex-shrink: 0;
     }
+
     input[type="url"] {
       width: 100%;
-      padding: 13px 14px 13px 40px;
-      background: var(--input-bg);
-      border: 1px solid var(--input-border);
-      border-radius: var(--radius-sm);
-      color: var(--text-primary);
+      height: 52px;
+      padding: 0 16px 0 44px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: var(--r-sm);
+      color: var(--text);
       font-size: 0.9rem;
       font-family: inherit;
+      font-weight: 500;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      letter-spacing: 0.01em;
     }
-    input[type="url"]::placeholder { color: var(--text-secondary); }
+    input[type="url"]::placeholder { color: var(--text-3); font-weight: 400; }
     input[type="url"]:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--input-focus);
+      background: rgba(255,255,255,0.055);
+      border-color: var(--a1);
+      box-shadow: 0 0 0 3px var(--a-ring);
     }
 
+    /* ── Button ── */
     button.shorten-btn {
-      padding: 13px 22px;
-      background: var(--accent);
+      width: 100%;
+      height: 52px;
+      background: linear-gradient(90deg, var(--a1), var(--a2), var(--a1));
+      background-size: 200% auto;
       color: #fff;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 600;
       font-family: inherit;
+      letter-spacing: 0.02em;
       border: none;
-      border-radius: var(--radius-sm);
+      border-radius: var(--r-sm);
       cursor: pointer;
-      transition: background 0.18s, transform 0.1s, box-shadow 0.18s;
-      white-space: nowrap;
-      box-shadow: 0 4px 16px rgba(124, 111, 255, 0.35);
+      transition: opacity 0.2s, transform 0.12s, box-shadow 0.2s;
+      box-shadow: 0 4px 24px rgba(99,102,241,0.3);
+      animation: shimmer 4s linear infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
-    button.shorten-btn:hover { background: var(--accent-hover); box-shadow: 0 6px 20px rgba(124, 111, 255, 0.5); }
-    button.shorten-btn:active { transform: scale(0.97); }
-    button.shorten-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    button.shorten-btn svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+    @keyframes shimmer {
+      0%   { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+    button.shorten-btn:hover {
+      opacity: 0.9;
+      box-shadow: 0 6px 32px rgba(99,102,241,0.45);
+      transform: translateY(-1px);
+    }
+    button.shorten-btn:active { transform: scale(0.98) translateY(0); }
+    button.shorten-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; animation: none; }
 
-    /* Spinner inside button */
+    /* spinner */
     .spinner {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(255,255,255,0.35);
+      width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.3);
       border-top-color: #fff;
       border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      vertical-align: middle;
-      margin-right: 4px;
+      animation: spin 0.65s linear infinite;
+      flex-shrink: 0;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Error message */
+    /* ── Error ── */
     .error-msg {
-      margin-top: 10px;
-      font-size: 0.82rem;
+      margin-top: 12px;
+      font-size: 0.8rem;
       color: var(--error);
       min-height: 18px;
+      letter-spacing: 0.01em;
     }
 
-    /* Divider */
-    .divider {
+    /* ── Separator ── */
+    .sep {
       height: 1px;
       background: var(--card-border);
-      margin: 28px 0;
+      margin: 32px 0;
+      display: none;
     }
 
-    /* Result */
+    /* ── Result ── */
     .result-box {
       display: none;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
-    .result-box.visible { display: flex; animation: fadeSlideIn 0.3s ease; }
+    .result-box.visible { display: flex; animation: rise 0.3s cubic-bezier(.16,1,.3,1); }
 
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(8px); }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
     .result-label {
-      font-size: 0.78rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
-      color: var(--text-secondary);
+      color: var(--text-3);
     }
 
-    .result-row {
+    .result-main {
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: var(--accent-light);
-      border: 1px solid rgba(124, 111, 255, 0.3);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      gap: 12px;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.08));
+      border: 1px solid rgba(99,102,241,0.18);
+      border-radius: var(--r-sm);
     }
-    .result-link {
+
+    .result-url {
       flex: 1;
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 600;
-      color: #a89fff;
+      color: #a5b4fc;
       text-decoration: none;
       word-break: break-all;
+      letter-spacing: -0.01em;
+      transition: color 0.15s;
     }
-    .result-link:hover { color: #fff; text-decoration: underline; }
+    .result-url:hover { color: #fff; }
 
     button.copy-btn {
       flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 14px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.8rem;
+      padding: 8px 16px;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.25);
+      color: #a5b4fc;
+      font-size: 0.78rem;
       font-weight: 600;
       font-family: inherit;
-      border: none;
-      border-radius: 7px;
+      letter-spacing: 0.02em;
+      border-radius: 8px;
       cursor: pointer;
-      transition: background 0.18s;
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
     }
-    button.copy-btn:hover { background: var(--accent-hover); }
-    button.copy-btn svg { width: 13px; height: 13px; fill: currentColor; flex-shrink: 0; }
-    button.copy-btn.copied { background: #16a34a; }
+    button.copy-btn svg { width: 12px; height: 12px; fill: currentColor; }
+    button.copy-btn:hover {
+      background: rgba(99,102,241,0.25);
+      border-color: rgba(99,102,241,0.4);
+      color: #fff;
+    }
+    button.copy-btn.copied {
+      background: rgba(52,211,153,0.12);
+      border-color: rgba(52,211,153,0.3);
+      color: var(--success);
+    }
 
-    .original-url-preview {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
+    .result-original {
+      font-size: 0.77rem;
+      color: var(--text-2);
       word-break: break-all;
+      line-height: 1.5;
     }
-    .original-url-preview span { color: var(--text-primary); opacity: 0.7; }
+    .result-original span { color: var(--text-3); }
 
-    /* History */
-    .history-section { margin-top: 28px; }
-    .history-header {
+    /* ── History ── */
+    .history { margin-top: 32px; }
+
+    .history-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .history-title {
-      font-size: 0.78rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
-      color: var(--text-secondary);
+      color: var(--text-3);
     }
     button.clear-btn {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-3);
       background: none;
       border: none;
       cursor: pointer;
       font-family: inherit;
-      padding: 2px 4px;
-      transition: color 0.18s;
+      letter-spacing: 0.02em;
+      padding: 2px 0;
+      transition: color 0.15s;
     }
     button.clear-btn:hover { color: var(--error); }
 
@@ -286,114 +359,134 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 220px;
+      gap: 2px;
+      max-height: 200px;
       overflow-y: auto;
-      padding-right: 4px;
     }
-    .history-list::-webkit-scrollbar { width: 4px; }
+    .history-list::-webkit-scrollbar { width: 3px; }
     .history-list::-webkit-scrollbar-track { background: transparent; }
-    .history-list::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 4px; }
+    .history-list::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 3px; }
 
     .history-item {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      transition: border-color 0.18s;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      transition: background 0.15s;
+      cursor: default;
     }
-    .history-item:hover { border-color: rgba(124,111,255,0.4); }
+    .history-item:hover { background: var(--surface); }
+
     .history-short {
       font-weight: 600;
-      color: #a89fff;
+      color: #818cf8;
       text-decoration: none;
       white-space: nowrap;
+      transition: color 0.15s;
     }
     .history-short:hover { color: #fff; }
-    .history-sep { color: var(--text-secondary); opacity: 0.4; }
+
+    .history-arrow {
+      color: var(--text-3);
+      font-size: 0.7rem;
+      flex-shrink: 0;
+    }
+
     .history-original {
       flex: 1;
-      color: var(--text-secondary);
+      color: var(--text-2);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .empty-history {
-      font-size: 0.82rem;
-      color: var(--text-secondary);
+    .history-empty {
+      font-size: 0.78rem;
+      color: var(--text-3);
       text-align: center;
-      padding: 12px 0;
+      padding: 16px 0;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      position: relative;
+      z-index: 1;
+      margin-top: 28px;
+      font-size: 0.72rem;
+      color: var(--text-3);
+      letter-spacing: 0.02em;
+      text-align: center;
     }
 
     @media (max-width: 480px) {
-      .card { padding: 28px 20px; }
-      .form-row { flex-direction: column; }
-      button.shorten-btn { width: 100%; }
+      .card { padding: 32px 24px 28px; }
     }
   </style>
 </head>
 <body>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
+  <div class="bg"></div>
 
   <div class="card">
+
     <!-- Brand -->
     <div class="brand">
-      <div class="brand-icon">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
-        </svg>
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
       </div>
       <h1>Shorty</h1>
     </div>
-    <p class="subtitle">Paste a long URL and get a short, shareable link instantly.</p>
+    <p class="tagline">Paste a long URL. Get a clean short link instantly.</p>
 
     <!-- Form -->
-    <div class="form-row">
-      <div class="input-wrap">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-          <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 0 1 5.08 16zm2.95-8H5.08a7.987 7.987 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/>
-        </svg>
-        <input
-          type="url"
-          id="urlInput"
-          placeholder="https://example.com/very/long/path?query=value"
-          autocomplete="off"
-          spellcheck="false"
-        />
-      </div>
-      <button class="shorten-btn" id="shortenBtn" onclick="shortenUrl()">Shorten</button>
+    <label class="input-label" for="urlInput">URL to shorten</label>
+    <div class="input-wrap">
+      <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 0 1 5.08 16zm2.95-8H5.08a7.987 7.987 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
+      <input
+        type="url"
+        id="urlInput"
+        placeholder="https://example.com/very/long/url?with=params"
+        autocomplete="off"
+        spellcheck="false"
+      />
     </div>
+
+    <button class="shorten-btn" id="shortenBtn" onclick="shortenUrl()">
+      <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+      Shorten URL
+    </button>
     <div class="error-msg" id="errorMsg"></div>
 
     <!-- Result -->
-    <div class="divider" id="divider" style="display:none"></div>
+    <div class="sep" id="sep"></div>
     <div class="result-box" id="resultBox">
       <div class="result-label">Your short link</div>
-      <div class="result-row">
-        <a class="result-link" id="resultLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+      <div class="result-main">
+        <a class="result-url" id="resultLink" href="#" target="_blank" rel="noopener noreferrer"></a>
         <button class="copy-btn" id="copyBtn" onclick="copyLink()">
           <svg id="copyIcon" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
           <span id="copyText">Copy</span>
         </button>
       </div>
-      <div class="original-url-preview">Original: <span id="originalPreview"></span></div>
+      <div class="result-original">
+        <span>Original →</span> <span id="originalPreview"></span>
+      </div>
     </div>
 
     <!-- History -->
-    <div class="history-section" id="historySection">
-      <div class="history-header">
+    <div class="history" id="historySection">
+      <div class="history-head">
         <span class="history-title">Recent links</span>
         <button class="clear-btn" onclick="clearHistory()">Clear all</button>
       </div>
       <ul class="history-list" id="historyList"></ul>
     </div>
+
   </div>
+
+  <p class="footer">Powered by FastAPI &amp; SQLite</p>
 
   <script>
     const BASE = window.location.origin;
@@ -415,16 +508,16 @@
       const items = getHistory();
 
       if (items.length === 0) {
-        list.innerHTML = '<li class="empty-history">No links yet — shorten one above!</li>';
+        list.innerHTML = '<li class="history-empty">No links yet — shorten one above.</li>';
         return;
       }
 
       list.innerHTML = items.map(({ shortId, originalUrl }) => `
         <li class="history-item">
-          <a class="history-short" href="${BASE}/${shortId}" target="_blank" rel="noopener noreferrer">
+          <a class="history-short" href="${BASE}/${escapeHtml(shortId)}" target="_blank" rel="noopener noreferrer">
             ${escapeHtml(shortId)}
           </a>
-          <span class="history-sep">&rarr;</span>
+          <span class="history-arrow">→</span>
           <span class="history-original" title="${escapeHtml(originalUrl)}">${escapeHtml(originalUrl)}</span>
         </li>
       `).join('');
@@ -455,13 +548,13 @@
 
       // Basic client-side URL check
       try { new URL(url); } catch {
-        errEl.textContent = 'That doesn\'t look like a valid URL. Include https:// or http://';
+        errEl.textContent = "That doesn't look like a valid URL. Include https:// or http://";
         input.focus();
         return;
       }
 
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span>Shortening…';
+      btn.innerHTML = '<span class="spinner"></span> Shortening…';
 
       try {
         const res = await fetch('/', {
@@ -481,16 +574,18 @@
 
         // Show result
         const resultBox = document.getElementById('resultBox');
-        const divider   = document.getElementById('divider');
+        const sep       = document.getElementById('sep');
         const link      = document.getElementById('resultLink');
         const preview   = document.getElementById('originalPreview');
 
         link.href        = shortUrl;
         link.textContent = shortUrl;
-        preview.textContent = url.length > 60 ? url.slice(0, 57) + '…' : url;
+        preview.textContent = url.length > 64 ? url.slice(0, 61) + '…' : url;
         preview.title    = url;
 
-        divider.style.display = '';
+        sep.style.display = '';
+        resultBox.classList.remove('visible');
+        void resultBox.offsetWidth; // force reflow to restart animation
         resultBox.classList.add('visible');
 
         // Reset copy button
@@ -504,11 +599,11 @@
         saveToHistory(data.short_id, url);
         renderHistory();
 
-      } catch (err) {
+      } catch {
         errEl.textContent = 'Network error — is the server running?';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Shorten';
+        btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg> Shorten URL';
       }
     }
 
