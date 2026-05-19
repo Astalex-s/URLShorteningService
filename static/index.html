@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shorty — URL Shortener</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-from: #0f0c29;
+      --bg-mid:  #302b63;
+      --bg-to:   #24243e;
+      --card-bg: rgba(255, 255, 255, 0.07);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --accent: #7c6fff;
+      --accent-hover: #6558f5;
+      --accent-light: rgba(124, 111, 255, 0.15);
+      --text-primary: #f0eeff;
+      --text-secondary: rgba(240, 238, 255, 0.55);
+      --input-bg: rgba(255, 255, 255, 0.06);
+      --input-border: rgba(255, 255, 255, 0.15);
+      --input-focus: rgba(124, 111, 255, 0.5);
+      --success: #4ade80;
+      --error: #f87171;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, var(--bg-from), var(--bg-mid), var(--bg-to));
+      background-attachment: fixed;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    /* Ambient orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 { width: 500px; height: 500px; background: #7c6fff; top: -150px; left: -150px; }
+    .orb-2 { width: 400px; height: 400px; background: #f06292; bottom: -100px; right: -100px; }
+
+    /* Card */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 580px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Header */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .brand-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--accent);
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .brand-icon svg { width: 22px; height: 22px; fill: #fff; }
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+    }
+
+    /* Form */
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+    .input-wrap {
+      flex: 1;
+      position: relative;
+    }
+    .input-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    input[type="url"] {
+      width: 100%;
+      padding: 13px 14px 13px 40px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="url"]::placeholder { color: var(--text-secondary); }
+    input[type="url"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--input-focus);
+    }
+
+    button.shorten-btn {
+      padding: 13px 22px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.18s, transform 0.1s, box-shadow 0.18s;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(124, 111, 255, 0.35);
+    }
+    button.shorten-btn:hover { background: var(--accent-hover); box-shadow: 0 6px 20px rgba(124, 111, 255, 0.5); }
+    button.shorten-btn:active { transform: scale(0.97); }
+    button.shorten-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Spinner inside button */
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Error message */
+    .error-msg {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--error);
+      min-height: 18px;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--card-border);
+      margin: 28px 0;
+    }
+
+    /* Result */
+    .result-box {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .result-box.visible { display: flex; animation: fadeSlideIn 0.3s ease; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent-light);
+      border: 1px solid rgba(124, 111, 255, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .result-link {
+      flex: 1;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #a89fff;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .result-link:hover { color: #fff; text-decoration: underline; }
+
+    button.copy-btn {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    button.copy-btn:hover { background: var(--accent-hover); }
+    button.copy-btn svg { width: 13px; height: 13px; fill: currentColor; flex-shrink: 0; }
+    button.copy-btn.copied { background: #16a34a; }
+
+    .original-url-preview {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+    .original-url-preview span { color: var(--text-primary); opacity: 0.7; }
+
+    /* History */
+    .history-section { margin-top: 28px; }
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .history-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    button.clear-btn {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 2px 4px;
+      transition: color 0.18s;
+    }
+    button.clear-btn:hover { color: var(--error); }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .history-list::-webkit-scrollbar { width: 4px; }
+    .history-list::-webkit-scrollbar-track { background: transparent; }
+    .history-list::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 4px; }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      transition: border-color 0.18s;
+    }
+    .history-item:hover { border-color: rgba(124,111,255,0.4); }
+    .history-short {
+      font-weight: 600;
+      color: #a89fff;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .history-short:hover { color: #fff; }
+    .history-sep { color: var(--text-secondary); opacity: 0.4; }
+    .history-original {
+      flex: 1;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .empty-history {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px; }
+      .form-row { flex-direction: column; }
+      button.shorten-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="card">
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
+        </svg>
+      </div>
+      <h1>Shorty</h1>
+    </div>
+    <p class="subtitle">Paste a long URL and get a short, shareable link instantly.</p>
+
+    <!-- Form -->
+    <div class="form-row">
+      <div class="input-wrap">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+          <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 0 1 5.08 16zm2.95-8H5.08a7.987 7.987 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/>
+        </svg>
+        <input
+          type="url"
+          id="urlInput"
+          placeholder="https://example.com/very/long/path?query=value"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <button class="shorten-btn" id="shortenBtn" onclick="shortenUrl()">Shorten</button>
+    </div>
+    <div class="error-msg" id="errorMsg"></div>
+
+    <!-- Result -->
+    <div class="divider" id="divider" style="display:none"></div>
+    <div class="result-box" id="resultBox">
+      <div class="result-label">Your short link</div>
+      <div class="result-row">
+        <a class="result-link" id="resultLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+        <button class="copy-btn" id="copyBtn" onclick="copyLink()">
+          <svg id="copyIcon" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          <span id="copyText">Copy</span>
+        </button>
+      </div>
+      <div class="original-url-preview">Original: <span id="originalPreview"></span></div>
+    </div>
+
+    <!-- History -->
+    <div class="history-section" id="historySection">
+      <div class="history-header">
+        <span class="history-title">Recent links</span>
+        <button class="clear-btn" onclick="clearHistory()">Clear all</button>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const BASE = window.location.origin;
+    const STORAGE_KEY = 'shorty_history';
+
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveToHistory(shortId, originalUrl) {
+      const history = getHistory().filter(h => h.shortId !== shortId);
+      history.unshift({ shortId, originalUrl });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 20)));
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      const items = getHistory();
+
+      if (items.length === 0) {
+        list.innerHTML = '<li class="empty-history">No links yet — shorten one above!</li>';
+        return;
+      }
+
+      list.innerHTML = items.map(({ shortId, originalUrl }) => `
+        <li class="history-item">
+          <a class="history-short" href="${BASE}/${shortId}" target="_blank" rel="noopener noreferrer">
+            ${escapeHtml(shortId)}
+          </a>
+          <span class="history-sep">&rarr;</span>
+          <span class="history-original" title="${escapeHtml(originalUrl)}">${escapeHtml(originalUrl)}</span>
+        </li>
+      `).join('');
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function shortenUrl() {
+      const input = document.getElementById('urlInput');
+      const btn   = document.getElementById('shortenBtn');
+      const errEl = document.getElementById('errorMsg');
+      const url   = input.value.trim();
+
+      errEl.textContent = '';
+
+      if (!url) {
+        errEl.textContent = 'Please enter a URL.';
+        input.focus();
+        return;
+      }
+
+      // Basic client-side URL check
+      try { new URL(url); } catch {
+        errEl.textContent = 'That doesn\'t look like a valid URL. Include https:// or http://';
+        input.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Shortening…';
+
+      try {
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          errEl.textContent = data.detail || `Error ${res.status}`;
+          return;
+        }
+
+        const shortUrl = `${BASE}/${data.short_id}`;
+
+        // Show result
+        const resultBox = document.getElementById('resultBox');
+        const divider   = document.getElementById('divider');
+        const link      = document.getElementById('resultLink');
+        const preview   = document.getElementById('originalPreview');
+
+        link.href        = shortUrl;
+        link.textContent = shortUrl;
+        preview.textContent = url.length > 60 ? url.slice(0, 57) + '…' : url;
+        preview.title    = url;
+
+        divider.style.display = '';
+        resultBox.classList.add('visible');
+
+        // Reset copy button
+        const copyBtn  = document.getElementById('copyBtn');
+        const copyText = document.getElementById('copyText');
+        const copyIcon = document.getElementById('copyIcon');
+        copyBtn.classList.remove('copied');
+        copyText.textContent = 'Copy';
+        copyIcon.innerHTML   = '<path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>';
+
+        saveToHistory(data.short_id, url);
+        renderHistory();
+
+      } catch (err) {
+        errEl.textContent = 'Network error — is the server running?';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Shorten';
+      }
+    }
+
+    async function copyLink() {
+      const link     = document.getElementById('resultLink').href;
+      const copyBtn  = document.getElementById('copyBtn');
+      const copyText = document.getElementById('copyText');
+      const copyIcon = document.getElementById('copyIcon');
+
+      try {
+        await navigator.clipboard.writeText(link);
+        copyBtn.classList.add('copied');
+        copyText.textContent = 'Copied!';
+        copyIcon.innerHTML   = '<path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>';
+        setTimeout(() => {
+          copyBtn.classList.remove('copied');
+          copyText.textContent = 'Copy';
+          copyIcon.innerHTML   = '<path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>';
+        }, 2000);
+      } catch {
+        copyText.textContent = 'Failed';
+      }
+    }
+
+    // Submit on Enter
+    document.getElementById('urlInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') shortenUrl();
+    });
+
+    // Init
+    renderHistory();
+  </script>
+</body>
+</html>

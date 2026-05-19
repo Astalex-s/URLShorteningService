@@ -1,0 +1,22 @@
+# Virtual environment
+venvUSS/
+venv/
+.venv/
+env/
+
+# Database
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Claude Code
+.claude/
